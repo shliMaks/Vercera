@@ -1,0 +1,866 @@
+/* --- CSS Змінні (Палітра) --- */
+:root {
+  /* Фон */
+  --bg-color: #0d0a11; /* Глибокий, майже чорний */
+  --bg-main-content: #120f18; /* Трохи світліший фон контенту */
+
+  /* Картки */
+  --card-bg: #1d1926; /* Темно-фіолетовий сірий */
+  --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --card-border: 1px solid rgba(255, 255, 255, 0.04);
+
+  /* Акценти */
+  --primary-color: #9c14af; /* Твій основний фіолетовий */
+  --primary-hover: #b525ca;
+  --accent-soft: rgba(156, 20, 175, 0.1);
+
+  /* Текст */
+  --text-main: #e0e0e0; /* М'який білий */
+  --text-muted: #8d8a93; /* Сірий для підказок */
+
+  /* Кнопки */
+  --btn-know-bg: #4a1f68; /* М'який зелений */
+  --btn-know-hover: #59267c;
+  --btn-dontknow-bg: #322d3d; /* Нейтральний темний */
+  --btn-dontknow-hover: #3f394c;
+
+  /* Шрифти */
+  --font-family: "Inter", sans-serif;
+}
+
+/* --- Основні стилі --- */
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-family);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, #1a1524 0%, var(--bg-color) 70%);
+}
+
+/* --- Плаваючий логотип --- */
+.app-logo-floating {
+  position: fixed;
+  top: 25px;
+  left: 30px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary-color);
+  letter-spacing: 1.5px;
+  z-index: 100;
+}
+
+/* --- Вертикальна панель справа --- */
+.right-sidebar {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  z-index: 100;
+  width: 220px;
+}
+
+/* Оновлений дизайн кнопок (капсули однакової ширини) */
+.btn-control {
+  background-color: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 11px 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.btn-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+}
+
+.btn-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+}
+
+.btn-label {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  flex: 1; /* Дозволяє лейблу зайняти весь вільний простір */
+  justify-content: flex-start;
+}
+
+/* Ефекти наведення */
+.btn-control:hover {
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Підказки клавіш (kbd) робимо менш помітними в сайдбарі */
+.btn-control kbd {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin-left: auto; /* Завжди кидає кнопку в правий край */
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+.btn-control svg {
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.btn-control:hover svg {
+  opacity: 1;
+}
+
+.btn-control:active {
+  transform: scale(0.98);
+}
+
+.btn-sync {
+  color: var(--primary-color);
+  border-color: var(--accent-soft);
+}
+.btn-sync:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--primary-color);
+}
+
+/* --- Контейнер карток --- */
+.flashcard-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  max-width: 700px;
+  width: 100%;
+}
+
+/* Базові стилі карток */
+.card {
+  background-color: var(--card-bg);
+  border: var(--card-border);
+  padding: 30px;
+  border-radius: 24px;
+  box-shadow: var(--card-shadow);
+  width: 100%;
+  box-sizing: border-box;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Лейбл на картці (АНГЛІЙСЬКА/ПЕРЕКЛАД) */
+.card-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+/* Картка слова */
+.word-card {
+  text-align: center;
+  /* Додаємо м'який фіолетовий градієнт зверху */
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--card-bg) 50%);
+  position: relative;
+  overflow: hidden; /* Щоб тінь не виходила за межі радіуса */
+}
+
+/* Додаємо тонку, майже непомітну фіолетову лінію по самому верху */
+.word-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--primary-color) 50%, transparent 100%);
+  opacity: 0.6;
+}
+
+/* Текст слова (inter) */
+.word-text {
+  font-size: 36px; /* Трохи збільшили розмір */
+  font-weight: 700;
+  letter-spacing: -1px; /* Стиснули літери для стилю */
+  margin-top: 5px; /* Компенсуємо лейбл */
+  background: linear-gradient(180deg, #fff 60%, rgba(255, 255, 255, 0.7));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent; /* Ефект легкого градієнта на тексті */
+}
+
+/* Картка перекладу */
+.translation-card {
+  cursor: pointer;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.translation-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  opacity: 0.6;
+}
+
+.translation-card:hover:not(.revealed) {
+  background-color: rgba(255, 255, 255, 0.01);
+  border-bottom-color: var(--accent-soft);
+}
+
+/* Коли переклад відкрито */
+.translation-card.revealed {
+  border-bottom-color: var(--accent-soft);
+  cursor: default;
+}
+
+.translation-text {
+  font-size: 20px;
+  line-height: 1.6;
+  font-weight: 400;
+  animation: fadeIn 0.3s ease;
+}
+
+/* --- Стиль для прикладу речення --- */
+.example-text {
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-top: 15px;
+  text-align: center;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  width: 90%;
+  line-height: 1.5;
+  animation: fadeIn 0.4s ease;
+}
+
+/* Підказка */
+.hint-text {
+  color: var(--text-muted);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: color 0.2s ease;
+}
+
+.translation-card:hover .hint-text {
+  color: var(--text-main);
+}
+
+.hidden-text {
+  display: none;
+}
+
+/* --- Кнопкидій --- */
+.buttons-container {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.btn {
+  padding: 18px;
+  border-radius: 16px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  width: 47%;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.btn-dont-know {
+  background-color: var(--btn-dontknow-bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+.btn-dont-know:hover {
+  background-color: var(--btn-dontknow-hover);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.btn-know {
+  background-color: var(--btn-know-bg);
+  box-shadow: 0 4px 15px rgba(74, 31, 104, 0.3);
+}
+
+.btn-know:hover {
+  background-color: var(--btn-know-hover);
+  box-shadow: 0 6px 20px rgba(74, 31, 104, 0.4);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+/* --- Підказки клавіш (kbd) --- */
+kbd {
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-family: monospace;
+  margin-left: 3px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+  color: var(--text-muted);
+}
+
+/* --- Порожня картка (Все вивчено) --- */
+.empty-card {
+  text-align: center;
+  border: 2px dashed rgba(255, 255, 255, 0.05);
+  background-color: transparent;
+  padding: 50px;
+}
+
+.empty-card .icon {
+  font-size: 60px;
+  margin-bottom: 20px;
+}
+
+.empty-card .text {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.empty-card .subtext {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* --- Анімації --- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Анімація обертання для ⏳ */
+#btnSync[style*="pointer-events: none"] svg {
+  animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Кнопка редагування (Олівець) --- */
+.edit-btn,
+.delete-btn {
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edit-btn:hover {
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.delete-btn:hover {
+  color: #ff4d4f; /* Яскраво-червоний при наведенні */
+  background-color: rgba(255, 77, 79, 0.15); /* М'який червоний фон */
+}
+
+/* --- Модальне вікно --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.modal-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-content {
+  background-color: var(--card-bg);
+  border: var(--card-border);
+  padding: 25px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+  transform: translateY(0);
+  transition: transform 0.2s ease;
+}
+
+.modal-overlay.hidden .modal-content {
+  transform: translateY(20px);
+}
+
+.modal-title {
+  margin: 0 0 15px 0;
+  font-size: 18px;
+  color: var(--primary-color);
+}
+
+.input-group {
+  margin-bottom: 15px;
+  text-align: left;
+}
+
+.modal-input {
+  width: 100%;
+  background-color: var(--bg-main-content);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  padding: 12px 15px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-family: var(--font-family);
+  box-sizing: border-box;
+  margin-bottom: 20px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.modal-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  margin-left: 2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.modal-input:focus {
+  border-color: var(--primary-color);
+}
+
+textarea.modal-input {
+  resize: vertical; /* Дозволяє розтягувати поле по вертикалі */
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-modal {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-family);
+  transition: all 0.2s ease;
+}
+
+.btn-cancel {
+  background-color: transparent;
+  color: var(--text-muted);
+}
+
+.btn-cancel:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+}
+
+.btn-save {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.btn-save:hover {
+  background-color: var(--primary-hover);
+}
+
+/* --- Кнопки дій в кутку картки (Редагувати/Видалити) --- */
+.card-actions {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  gap: 5px;
+  z-index: 10;
+}
+
+.btn-ai-generate {
+  background: linear-gradient(135deg, rgba(156, 20, 175, 0.2), rgba(0, 210, 255, 0.2));
+  color: #00d2ff;
+  border: 1px solid rgba(0, 210, 255, 0.3);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-ai-generate:hover {
+  background: linear-gradient(135deg, rgba(156, 20, 175, 0.4), rgba(0, 210, 255, 0.4));
+  color: #fff;
+  border-color: #00d2ff;
+  box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+}
+
+.btn-ai-generate:active {
+  transform: scale(0.95);
+}
+
+.modal-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+/* --- СТИЛІ ДЛЯ ВИБОРУ КАНАЛУ --- */
+.channel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.styled-select {
+  width: 100%;
+  padding: 11px 14px; /* Висота формується відступами */
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--card-bg);
+  color: var(--text-main);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px top 50%;
+  background-size: 10px auto;
+  transition: all 0.2s ease;
+  box-sizing: border-box; /* Важливо для однакової ширини */
+}
+
+.styled-select:focus,
+.styled-select:hover {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-add-channel {
+  background-color: transparent;
+  justify-content: center;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+}
+
+.btn-add-channel:hover {
+  border-color: #00d2ff;
+  color: #00d2ff;
+  background-color: rgba(0, 210, 255, 0.05);
+}
+
+/* --- СТИЛІ ДЛЯ ЛІМІТУ ПОВТОРЕНЬ --- */
+.threshold-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px 14px;
+  margin-bottom: 5px;
+}
+
+.threshold-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.styled-input-small {
+  width: 40px;
+  background-color: var(--card-bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  border-radius: 6px;
+  padding: 4px 0;
+  text-align: center;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.styled-input-small:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+/* Прибираємо стрілочки в інпуті (для Chrome/Safari) */
+.styled-input-small::-webkit-outer-spin-button,
+.styled-input-small::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* --- СТИЛІ ДЛЯ СТАТИСТИКИ КОРИСТУВАЧА --- */
+.user-stats-section {
+  margin-top: auto;
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.stats-header:hover .user-name {
+  color: #fff;
+}
+
+.user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-color), #00d2ff);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  text-transform: capitalize;
+  transition: color 0.2s ease;
+}
+
+.chevron-icon {
+  margin-left: auto; /* Притискає стрілочку вправо */
+  color: var(--text-muted);
+  transition: transform 0.3s ease;
+}
+
+.chevron-icon.rotated {
+  transform: rotate(180deg);
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.stats-list.hidden {
+  display: none;
+}
+
+/* Новий дизайн елементів: лейбл зліва, цифра справа */
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.2);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #00d2ff;
+}
+
+/* --- СТИЛІ ДЛЯ ГРУП ФІЛЬТРІВ --- */
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.filter-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-header kbd {
+  margin: 0;
+  opacity: 0.7;
+}
+
+/* --- СТИЛІ ДЛЯ СТОРІНКИ 404 --- */
+.error-card {
+  text-align: center;
+  max-width: 500px;
+  padding: 60px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(156, 20, 175, 0.05) 0%, var(--card-bg) 100%);
+}
+
+.error-code {
+  font-size: 140px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, var(--primary-color), #00d2ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 10px 40px rgba(156, 20, 175, 0.2);
+  letter-spacing: -5px;
+}
+
+.error-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 15px 0;
+}
+
+.error-description {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0 0 35px 0;
+  max-width: 90%;
+}
+
+.btn-home {
+  background-color: var(--primary-color);
+  width: auto;
+  padding: 14px 30px;
+  text-decoration: none;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(156, 20, 175, 0.3);
+  font-size: 15px;
+}
+
+.btn-home:hover {
+  background-color: var(--primary-hover);
+  box-shadow: 0 6px 20px rgba(156, 20, 175, 0.4);
+}
