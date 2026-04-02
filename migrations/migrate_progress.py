@@ -10,8 +10,8 @@ try:
     # Розумна конвертація старих даних:
     # Якщо слово було "learning" (ти клікнув 1 раз), ставимо лічильник = 1
     cursor.execute("UPDATE progress SET know_count = 1 WHERE status = 'learning'")
-    # Якщо "mastered" - ставимо умовні 2
-    cursor.execute("UPDATE progress SET know_count = 2 WHERE status = 'mastered'")
+    # Якщо "mastered" - ставимо умовні 4
+    cursor.execute("UPDATE progress SET know_count = 4 WHERE status = 'mastered'")
 
     conn.commit()
     print("🎉 Успіх! Лічильники додано.")

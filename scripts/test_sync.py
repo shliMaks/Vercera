@@ -1,6 +1,7 @@
 import asyncio
+from config import ENGLISH_CHANNEL_ID
 from database import SessionLocal, init_db
-from services.tg_sync import sync_telegram_messages
+from services.tg_sync import run_full_channel_pipeline
 from models import Word
 
 
@@ -13,7 +14,7 @@ async def run_test():
 
     try:
         print("=== ЕТАП 1: Запуск парсера ===")
-        await sync_telegram_messages(db)
+        await run_full_channel_pipeline(ENGLISH_CHANNEL_ID, db)
 
         print("\n=== ЕТАП 2: Перевірка бази даних ===")
         # Дістаємо всі слова з бази
