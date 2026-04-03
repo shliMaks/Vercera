@@ -44,9 +44,10 @@ Vercera — це сучасний веб-додаток для вивчення 
 ### 4. Налаштування змінних оточення
 
 Створіть файл `.env` у корені проєкту та додайте ваші ключі:
-MY_API_ID=your_telegram_api_id
-MY_API_HASH=your_telegram_api_hash
-ENGLISH_CHANNEL_ID=your_target_channel_id
+
+    MY_API_ID=your_telegram_api_id
+    MY_API_HASH=your_telegram_api_hash
+    ENGLISH_CHANNEL_ID=your_target_channel_id
 
 ### 5. Ініціалізація та запуск
 
