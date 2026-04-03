@@ -5,7 +5,7 @@ from sqlalchemy.sql.expression import func
 from telethon.errors import MessageNotModifiedError  # type: ignore
 
 from database import get_db
-from services.tg_sync import sync_telegram_messages
+from services.tg_sync import run_full_channel_pipeline
 from services.ai_translator import translate_words_batch
 from services.tg_sync import client as tg_client
 from config import ENGLISH_CHANNEL_ID
@@ -94,7 +94,7 @@ async def update_status(data: schemas.WordStatusUpdate, request: Request, db: Se
 
 @api_router.post("/api/sync")
 async def trigger_sync(background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
-    background_tasks.add_task(sync_telegram_messages, db)
+    background_tasks.add_task(run_full_channel_pipeline, ENGLISH_CHANNEL_ID, db)
     return {"message": "Синхронізація з Telegram запущена у фоні"}
 
 

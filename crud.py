@@ -6,19 +6,21 @@ import models
 
 # CREATE
 def create_word(
-    db: Session, original_text: str, translation: str, tg_message_id: int | None = None, channel_id: int | None = None
+    db: Session, original_text: str, translation: str, tg_message_id: int,
+    channel_id: int, example_text: str = "", is_ai: bool = False
 ):
     """Створює нове слово та автоматично ініціалізує його прогрес."""
     db_word = models.Word(
         original_text=original_text,
         translation=translation,
+        example=example_text,
+        is_ai=is_ai,
         tg_message_id=tg_message_id,
-        channel_id=channel_id,  # Прив'язуємо до каналу!
+        channel_id=channel_id
     )
     db.add(db_word)
-    db.flush()  # Отримуємо ID слова, але не зберігаємо остаточно
+    db.flush()
 
-    # Одразу створюємо запис у таблиці прогресу
     db_progress = models.Progress(word_id=db_word.id, status="new")
     db.add(db_progress)
 
@@ -100,6 +102,53 @@ def undo_last_action(db: Session, user_id: int):
     return word_id
 
 
+def merge_and_update_word(
+    db: Session, existing_word: models.Word, new_translation: str, 
+    example_text: str, is_ai: bool, is_same_message: bool, user_id: int
+) -> bool:
+    """Розумно зливає переклади та записує дію в історію. Повертає True, якщо були зміни."""
+    changed = False
+    existing_parts = [p.strip().lower() for p in existing_word.translation.split(",")]
+    new_parts = [p.strip() for p in new_translation.split(",")]
+
+    added_new_parts = []
+    for part in new_parts:
+        if part.lower() not in existing_parts:
+            added_new_parts.append(part)
+            existing_parts.append(part.lower())
+
+    if added_new_parts:
+        existing_word.translation += ", " + ", ".join(added_new_parts)
+        changed = True
+
+    if is_same_message:
+        if example_text and existing_word.example != example_text:
+            existing_word.example = example_text
+            changed = True
+    else:
+        if example_text and not existing_word.example:
+            existing_word.example = example_text
+            changed = True
+
+    if is_ai and not existing_word.is_ai:
+        existing_word.is_ai = True
+        changed = True
+
+    if changed:
+        history_record = models.ActionHistory(
+            word_id=existing_word.id,
+            old_status=existing_word.progress.status,
+            new_status=existing_word.progress.status,
+            user_id=user_id
+        )
+        db.add(history_record)
+        clean_old_action_history(db, user_id)
+        
+        db.commit()
+    
+    return changed
+
+
 # DELETE
 def delete_word(db: Session, word_id: int):
     """Видаляє слово (завдяки cascade у моделях, прогрес видалиться сам)."""
@@ -165,7 +214,7 @@ def clean_old_action_history(db: Session, user_id: int):
         db.execute(delete_stmt)
 
 
-# СТАТИСТИКА КОРИСТУВАЧА
+# USER STATS
 def get_user_stats(db: Session, user_id: int = 1):
     """Динамічно рахує всю статистику користувача без ризику розсинхронізації."""
     user = db.query(models.User).filter(models.User.id == user_id).first()
@@ -196,3 +245,5 @@ def get_user_stats(db: Session, user_id: int = 1):
         "mastered_words_count": mastered_words_count,
         "seen_words_count": seen_words_count,
     }
+
+

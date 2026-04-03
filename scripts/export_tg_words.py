@@ -7,7 +7,7 @@ from telethon import TelegramClient  # type: ignore
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import MY_API_ID, MY_API_HASH, ENGLISH_CHANNEL_ID
 
-client = TelegramClient("sessions/my_acc_session2", MY_API_ID, MY_API_HASH)
+client = TelegramClient("sessions/my_acc_session", MY_API_ID, MY_API_HASH)
 
 
 async def export_untranslated():

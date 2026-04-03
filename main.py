@@ -4,15 +4,16 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from config import ENGLISH_CHANNEL_ID
 from database import init_db, SessionLocal
 from routers.router_handler import router_handler
-from services.tg_sync import client as tg_client, sync_telegram_messages
+from services.tg_sync import client as tg_client, run_full_channel_pipeline
 
 
 async def run_startup_sync():
     db = SessionLocal()
     try:
-        await sync_telegram_messages(db)
+        await run_full_channel_pipeline(ENGLISH_CHANNEL_ID, db)
     except Exception as e:
         print(f"Помилка при автозавантаженні: {e}")
     finally:

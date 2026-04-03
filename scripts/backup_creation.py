@@ -1,23 +1,22 @@
 from telethon import TelegramClient, errors  # type: ignore
 import asyncio
 import os
-from config import MY_API_ID, MY_API_HASH, ENGLISH_CHANNEL_ID, BACKUP_ENGLISH_CHANNEL_ID
+from config import MY_API_ID, MY_API_HASH, ENGLISH_CHANNEL_ID, BACKUP_ENGLISH_CHANNEL_ID, BACKUP_ID_FILE
 
 client = TelegramClient("sessions/my_acc_session", MY_API_ID, MY_API_HASH)
 
 # Файл, де будемо зберігати ID останнього скопійованого повідомлення
-STATE_FILE = "data/last_msg_id.txt"
 
 
 def get_last_id():
-    if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, "r") as f:
+    if os.path.exists(BACKUP_ID_FILE):
+        with open(BACKUP_ID_FILE, "r") as f:
             return int(f.read().strip())
     return 0
 
 
 def save_last_id(msg_id):
-    with open(STATE_FILE, "w") as f:
+    with open(BACKUP_ID_FILE, "w") as f:
         f.write(str(msg_id))
 
 
