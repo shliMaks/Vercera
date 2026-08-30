@@ -1,3 +1,9 @@
+"""
+Скрипт для створення резервної копії повідомлень з основного Telegram-каналу в бекап-канал.
+Він запам'ятовує свій прогрес, щоб автоматично продовжувати копіювання після зупинок
+або спрацювання антиспаму Telegram без дублювання.
+"""
+
 from telethon import TelegramClient, errors  # type: ignore
 import asyncio
 import os
@@ -6,6 +12,8 @@ from config import MY_API_ID, MY_API_HASH, ENGLISH_CHANNEL_ID, BACKUP_ENGLISH_CH
 client = TelegramClient("sessions/my_acc_session", MY_API_ID, MY_API_HASH)
 
 # Файл, де будемо зберігати ID останнього скопійованого повідомлення
+
+# ! Файл  BACKUP_ID_FILE = "data/backup_last_msg_id.txt"  більше не актуальний
 
 
 def get_last_id():

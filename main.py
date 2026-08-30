@@ -4,16 +4,21 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from config import ENGLISH_CHANNEL_ID
 from database import init_db, SessionLocal
 from routers.router_handler import router_handler
 from services.tg_sync import client as tg_client, run_full_channel_pipeline
+from models import Channel
 
 
 async def run_startup_sync():
     db = SessionLocal()
+    channels = db.query(Channel).all()
+
     try:
-        await run_full_channel_pipeline(ENGLISH_CHANNEL_ID, db)
+        for channel in channels:
+            await run_full_channel_pipeline(
+                target_channel_id=int(channel.tg_channel_id), prompt_path=channel.prompt_path, db=db
+            )
     except Exception as e:
         print(f"Помилка при автозавантаженні: {e}")
     finally:

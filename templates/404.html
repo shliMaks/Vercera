@@ -8,23 +8,30 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}" />
+    <link rel="stylesheet" href="/static/css/tailwind.css" />
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body
+    class="m-0 p-0 bg-bg-dark text-text-main font-sans min-h-[100vh] flex justify-between items-stretch"
+  >
     <div class="app-logo-floating">Vercera</div>
 
     <div class="main-content">
-      <div class="card error-card">
+      <div
+        class="flex flex-col items-center text-center card max-w-500px py-60px px-40px bg-gradient-to-b from-primary/5 to-card-bg"
+      >
         <div class="error-code">404</div>
-        <h1 class="error-title">Ой, сторінку не знайдено!</h1>
-        <p class="error-description">
+        <h1 class="font-bold text-26px text-text-main mb-15px">Ой, сторінку не знайдено!</h1>
+        <p class="text-15px text-text-muted leading-relaxed mb-35px max-w-90%">
           Схоже, ви заблукали. Сторінка, яку ви шукаєте, не існує, була видалена або ви перейшли за
           неправильним посиланням.
         </p>
-        <a href="/" class="btn btn-home">
+        <a
+          href="/"
+          class="btn bg-primary w-auto py-14px px-30px no-underline rounded-14px shadow-[0_4px_15px_rgba(156,20,175,0.3)] text-15px hover:bg-primary-hover hover:shadow-[0_6px_20px_rgba(156,20,175,0.4)]"
+        >
           <svg
-            width="20"
-            height="20"
+            class="w-5 h-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

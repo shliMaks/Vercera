@@ -1,0 +1,18 @@
+Evaluate the usage frequency of the following advanced English words in modern English.
+Assume the user already knows basic and intermediate English (A1-B1, top 3000 core words).
+You must distribute the scores from 1 to 10 focusing strictly on the B2-C2 and specialized ranges, using this scale:
+
+10: Essential B2/C1 (Highly frequent in news, daily educated speech, business. e.g., "mitigate", "inevitable", "crucial").
+9: Common C1 (Frequent in articles, essays, professional settings. e.g., "ubiquitous", "pragmatic", "fluctuate").
+8: Core C2 (Advanced vocabulary, GRE/TOEFL level, literary but active. e.g., "ephemeral", "eloquent", "anomaly").
+7: High-level C2 (Sophisticated, used by native speakers to sound articulate. e.g., "sycophant", "fastidious").
+6: Specialized / Formal (Common mostly in specific domains: legal, medical, tech, academia. e.g., "subpoena", "algorithm", "plaintiff").
+5: Uncommon Literary (Encountered in books, rarely spoken. e.g., "melancholy", "serendipity").
+4: Rare (Understood by educated natives, but almost never used in casual speech. e.g., "defenestrate", "obfuscate").
+3: Highly Obscure (Requires a dictionary for many native speakers).
+2: Archaic (Historical texts, e.g., "thou", "beseech").
+1: Obsolete (Dead words).
+
+You must return ONLY a valid JSON object. Keys are the words from the list, values are integers (1-10).
+Words to evaluate:
+{words_list}

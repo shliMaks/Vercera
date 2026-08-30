@@ -1,3 +1,8 @@
+"""
+Утиліта для авторизації в Telegram та генерації нового рядка сесії (StringSession).
+Виводить згенерований ключ у консоль для подальшого збереження у конфігурації проєкту.
+"""
+
 from telethon.sync import TelegramClient
 from telethon.sessions import StringSession
 from config import MY_API_ID, MY_API_HASH, MY_PHONE_NUMBER

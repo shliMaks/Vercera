@@ -1,3 +1,4 @@
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from sqlalchemy import select, delete, func
 from datetime import datetime, timezone
@@ -6,33 +7,50 @@ import models
 
 # CREATE
 def create_word(
-    db: Session, original_text: str, translation: str, tg_message_id: int,
-    channel_id: int, example_text: str = "", is_ai: bool = False
+    db: Session,
+    original_text: str,
+    translation: str,
+    tg_message_id: int | None,
+    channel_id: int,
+    example_text: str | None = "",
+    is_ai: bool = False,
+    popularity: int | None = None,
 ):
     """Створює нове слово та автоматично ініціалізує його прогрес."""
+    translation = clean_translation_string(translation)
     db_word = models.Word(
         original_text=original_text,
         translation=translation,
         example=example_text,
         is_ai=is_ai,
         tg_message_id=tg_message_id,
-        channel_id=channel_id
+        channel_id=channel_id,
+        popularity=popularity,
     )
     db.add(db_word)
     db.flush()
 
-    db_progress = models.Progress(word_id=db_word.id, status="new")
-    db.add(db_progress)
+    existing_progress = db.query(models.Progress).filter(models.Progress.word_id == db_word.id).first()
+
+    if not existing_progress:
+        db_progress = models.Progress(word_id=db_word.id, status="new")
+        db.add(db_progress)
 
     db.commit()
     db.refresh(db_word)
     return db_word
 
 
-# READ
-def get_word_by_original(db: Session, text: str):
-    """Шукає слово за оригінальним англійським текстом."""
-    return db.query(models.Word).filter(models.Word.original_text == text).first()
+# GET
+def get_word_by_original(db: Session, text: str, tg_channel_id: int):
+    """Шукає слово за оригінальним текстом у конкретному каналі (за його Telegram ID)."""
+    return (
+        db.query(models.Word)
+        .join(models.Channel, models.Word.channel_id == models.Channel.id)
+        .filter(func.lower(models.Word.original_text) == text.lower())
+        .filter(models.Channel.tg_channel_id == str(tg_channel_id))
+        .first()
+    )
 
 
 def get_words_to_learn(db: Session, limit: int = 10, channel_id: int | None = None):
@@ -103,8 +121,12 @@ def undo_last_action(db: Session, user_id: int):
 
 
 def merge_and_update_word(
-    db: Session, existing_word: models.Word, new_translation: str, 
-    example_text: str, is_ai: bool, is_same_message: bool, user_id: int
+    db: Session,
+    existing_word: models.Word,
+    new_translation: str,
+    example_text: str,
+    is_ai: bool,
+    is_same_message: bool,
 ) -> bool:
     """Розумно зливає переклади та записує дію в історію. Повертає True, якщо були зміни."""
     changed = False
@@ -118,52 +140,93 @@ def merge_and_update_word(
             existing_parts.append(part.lower())
 
     if added_new_parts:
-        existing_word.translation += ", " + ", ".join(added_new_parts)
+        existing_word.translation += ", " + ", ".join(added_new_parts)  # type: ignore
         changed = True
 
     if is_same_message:
         if example_text and existing_word.example != example_text:
-            existing_word.example = example_text
+            existing_word.example = example_text  # type: ignore
             changed = True
     else:
         if example_text and not existing_word.example:
-            existing_word.example = example_text
+            existing_word.example = example_text  # type: ignore
             changed = True
 
     if is_ai and not existing_word.is_ai:
-        existing_word.is_ai = True
+        existing_word.is_ai = True  # type: ignore
         changed = True
 
     if changed:
-        history_record = models.ActionHistory(
-            word_id=existing_word.id,
-            old_status=existing_word.progress.status,
-            new_status=existing_word.progress.status,
-            user_id=user_id
-        )
-        db.add(history_record)
-        clean_old_action_history(db, user_id)
-        
+        existing_word.translation = clean_translation_string(existing_word.translation)  # type: ignore
         db.commit()
-    
+
     return changed
+
+
+def clean_translation_string(translation_str: str) -> str:
+    """
+    Приймає рядок перекладів (наприклад: "видатний, достойний, видатний"),
+    очищає від зайвих пробілів, порожніх елементів та дублікатів (без урахування регістру),
+    зберігаючи оригінальний порядок слів.
+    """
+    if not translation_str:
+        return ""
+
+    # 1. Розбиваємо рядок за комою і прибираємо зайві пробіли навколо слів
+    parts = [p.strip() for p in translation_str.split(",") if p.strip()]
+
+    # 2. Фільтруємо дублікати, ігноруючи регістр символів
+    seen = set()
+    unique_parts = []
+    for part in parts:
+        part_lower = part.lower()
+        if part_lower not in seen:
+            seen.add(part_lower)
+            unique_parts.append(part)  # Зберігаємо оригінальний регістр першого входження
+
+    # 3. Зклеюємо назад через кому
+    return ", ".join(unique_parts)
 
 
 # DELETE
 def delete_word(db: Session, word_id: int):
-    """Видаляє слово (завдяки cascade у моделях, прогрес видалиться сам)."""
+    """Видаляє слово разом з його прогресом та історією дій."""
     db_word = db.query(models.Word).filter(models.Word.id == word_id).first()
-    if db_word:
-        db.delete(db_word)
-        db.commit()
-        return True
-    return False
+    if not db_word:
+        return False
+
+    db.query(models.Progress).filter(models.Progress.word_id == word_id).delete(synchronize_session=False)
+    db.query(models.ActionHistory).filter(models.ActionHistory.word_id == word_id).delete(synchronize_session=False)
+
+    db.delete(db_word)
+    db.commit()
+
+    return True
+
+
+def delete_channel(db: Session, channel_id: int):
+    """Повністю видаляє канал і всі його слова з бази даних"""
+    channel = db.query(models.Channel).filter(models.Channel.id == channel_id).first()
+    if not channel:
+        return False
+
+    db.delete(channel)
+    db.commit()
+
+    return True
 
 
 # CHANNELS
-def create_channel(db: Session, tg_channel_id: str, name: str, user_id: int):
+def create_channel(
+    db: Session, tg_channel_id: str, name: str, user_id: int, prompt_path: str = "ukrainian_channel.txt"
+):
     """Створює новий канал у базі даних."""
-    db_channel = models.Channel(tg_channel_id=tg_channel_id, name=name, user_id=user_id)
+    db_channel = models.Channel(
+        tg_channel_id=tg_channel_id,
+        name=name,
+        user_id=user_id,
+        prompt_path=prompt_path,
+    )
     db.add(db_channel)
     db.commit()
     db.refresh(db_channel)
@@ -215,15 +278,14 @@ def clean_old_action_history(db: Session, user_id: int):
 
 
 # USER STATS
-def get_user_stats(db: Session, user_id: int = 1):
-    """Динамічно рахує всю статистику користувача без ризику розсинхронізації."""
+def get_user_stats(db: Session, user_id: int):
+    """Динамічно рахує всю статистику користувача."""
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         return None
 
     channels_count = db.query(models.Channel).filter(models.Channel.user_id == user_id).count()
 
-    # Загальна кількість збережених слів
     total_words_count = db.query(models.Word).join(models.Channel).filter(models.Channel.user_id == user_id).count()
 
     mastered_words_count = (
@@ -231,6 +293,22 @@ def get_user_stats(db: Session, user_id: int = 1):
         .join(models.Channel)
         .join(models.Progress)
         .filter(models.Channel.user_id == user_id, models.Progress.status == "mastered")
+        .count()
+    )
+
+    learning_words_count = (
+        db.query(models.Word)
+        .join(models.Channel)
+        .join(models.Progress)
+        .filter(models.Channel.user_id == user_id, models.Progress.status == "learning")
+        .count()
+    )
+
+    new_words_count = (
+        db.query(models.Word)
+        .join(models.Channel)
+        .join(models.Progress)
+        .filter(models.Channel.user_id == user_id, models.Progress.status == "new")
         .count()
     )
 
@@ -243,7 +321,62 @@ def get_user_stats(db: Session, user_id: int = 1):
         "channels_count": channels_count,
         "total_words_count": total_words_count,
         "mastered_words_count": mastered_words_count,
+        "learning_words_count": learning_words_count,
+        "new_words_count": new_words_count,
         "seen_words_count": seen_words_count,
     }
 
 
+def get_filtered_stats(
+    db: Session,
+    user_id: int,
+    channel_id: int | None = None,
+    word_source: list | None = None,
+    popularity: list | None = None,
+):
+    """Динамічно рахує статистику користувача враховуючи обрані зараз фільтри."""
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        return None
+    base_query = (
+        db.query(models.Word).join(models.Progress).join(models.Channel).filter(models.Channel.user_id == user_id)
+    )
+
+    # 1. Фільтр за каналом
+    if channel_id:
+        base_query = base_query.filter(models.Word.channel_id == channel_id)
+
+    # 2. Фільтр за джерелом (AI / Manual)
+    if word_source and len(word_source) == 1:
+        if "ai" in word_source:
+            base_query = base_query.filter(models.Word.is_ai == True)
+        elif "manual" in word_source:
+            base_query = base_query.filter(models.Word.is_ai == False)
+
+    # 3. Фільтр за популярністю
+    if popularity:
+        pop_conditions = []
+        if "essential" in popularity:
+            pop_conditions.append(models.Word.popularity >= 9)
+        if "advanced" in popularity:
+            pop_conditions.append(models.Word.popularity.between(7, 8))
+        if "literary" in popularity:
+            pop_conditions.append(models.Word.popularity.between(5, 6))
+        if "rare" in popularity:
+            pop_conditions.append(models.Word.popularity <= 4)
+
+        if pop_conditions:
+            base_query = base_query.filter(or_(*pop_conditions))
+
+    total_words_count = base_query.count()
+    new_words_count = base_query.filter(models.Progress.status == "new").count()
+    learning_words_count = base_query.filter(models.Progress.status == "learning").count()
+    mastered_words_count = base_query.filter(models.Progress.status == "mastered").count()
+
+    return {
+        "total_words_count": total_words_count,
+        "mastered_words_count": mastered_words_count,
+        "learning_words_count": learning_words_count,
+        "new_words_count": new_words_count,
+        "username": user.username,
+    }

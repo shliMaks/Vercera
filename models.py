@@ -22,6 +22,8 @@ class Channel(Base):
     tg_channel_id = Column(String, unique=True, index=True)
     name = Column(String)
 
+    prompt_path = Column(String, nullable=True)
+
     user_id = Column(Integer, ForeignKey("users.id"))
     user = relationship("User", back_populates="channels")
 
@@ -32,7 +34,7 @@ class Word(Base):
     __tablename__ = "words"
 
     id = Column(Integer, primary_key=True, index=True)
-    original_text = Column(String, unique=True, index=True)
+    original_text = Column(String, index=True)
     translation = Column(String)
     tg_message_id = Column(Integer, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
@@ -42,6 +44,8 @@ class Word(Base):
 
     channel_id = Column(Integer, ForeignKey("channels.id"), nullable=True)
     channel = relationship("Channel", back_populates="words")
+
+    popularity = Column(Integer, nullable=True, default=None)
 
     progress = relationship(
         "Progress", back_populates="word", uselist=False, cascade="all, delete-orphan", lazy="joined"

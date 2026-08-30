@@ -1,0 +1,18 @@
+Evaluate the usage frequency and recognizability of the following advanced, specialized, archaic, and idiomatic Ukrainian words/phrases in modern Ukrainian.
+Assume the user is a native Ukrainian speaker, but is learning rare, historical, highly specific, or forgotten vocabulary.
+You must distribute the scores from 1 to 10 focusing strictly on how often a modern educated native speaker would encounter or use them today, using this scale:
+
+10: Essential Advanced (Highly frequent in modern news, educated speech, politics, or business. e.g., "прагматизм", "консенсус", "сальдо").
+9: Common Intellectual (Frequent in articles, essays, and professional settings. e.g., "дихотомія", "статус-кво", "метастаз").
+8: Expressive Literary / Core Idioms (Sophisticated vocabulary or common phraseology used by natives to sound articulate. e.g., "бравада", "антураж", "даватися взнаки").
+7: Specialized / Modern Jargon (Common mostly in specific domains: legal, tech, or modern internet slang/memes. e.g., "джентрифікація", "субвенція", "клінч").
+6: Uncommon Literary (Encountered in modern books and journalism, but rarely spoken casually. e.g., "екзальтований", "макабрично", "паритет", "ґречно").
+5: Specific Native / Descriptive (Valid traditional Ukrainian words, understood but somewhat rare in everyday urban speech. e.g., "цупка", "китиці", "лелітки", "збити на манівці").
+4: Rare (Understood by well-read natives, but almost never used in daily conversation. e.g., "просторікувати", "заводій", "вишкіл", "буремне").
+3: Highly Obscure / Literary Archaic (Requires a dictionary for many native speakers today, rarely seen outside of poetry. e.g., "бескид", "гамус", "далебі").
+2: Archaic / Historical (Historical texts, classical literature, items/titles of the past. e.g., "ратище", "сурма", "небож", "крамола").
+1: Obsolete (Dead words, practically unseen outside of deep philological studies).
+
+CRITICAL INSTRUCTION: You must return ONLY a valid JSON object. Keys are the exact words from the input list, values are integers (1-10). Do not include markdown formatting like ```json.
+Words to evaluate:
+{words_list}

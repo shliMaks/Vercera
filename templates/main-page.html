@@ -8,282 +8,305 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}" />
+    <link rel="stylesheet" href="/static/css/tailwind.css">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   </head>
-  <body>
+  <body class="m-0 p-0 bg-bg-dark text-text-main font-sans min-h-[100vh] flex justify-between items-stretch">
     <div class="app-logo-floating">Vercera</div>
 
-    <div class="right-sidebar">
-      <div class="channel-section">
-        <select id="channelSelect" class="styled-select" title="Вибрати канал">
-          {% if channels %} {% for ch in channels %} {% if ch.id == active_channel_id %}
-          <option value="{{ ch.id }}" selected>{{ ch.name }}</option>
-          {% else %}
-          <option value="{{ ch.id }}">{{ ch.name }}</option>
-          {% endif %} {% endfor %} {% else %}
-          <option value="" disabled selected>Немає каналів</option>
-          {% endif %}
-        </select>
+    <div class="fixed top-80px left-25px flex flex-col self-stretch gap-15px z-20 w-220px max-h-[calc(100vh-100px)]">
+      <div class="flex flex-col border-b gap-10px pb-15px border-white/8">
+        <div class="custom-dropdown group" id="channelDropdown">
+          <div class="dropdown-header" id="channelDropdownHeader">
+            <span class="text-[13px] font-semibold text-text-main truncate max-w-[85%]">
+              {% if channels %}
+                {% for ch in channels %}
+                  {% if ch.id == active_channel_id %}{{ ch.name }}{% endif %}
+                {% endfor %}
+              {% else %}
+                Немає каналів
+              {% endif %}
+            </span>
+            <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+          
+          <div class="dropdown-menu" id="channelDropdownMenu">
+            {% if channels %}
+              {% for ch in channels %}
+                <div class="group/item dropdown-item justify-between {% if ch.id == active_channel_id %} bg-primary/15 hover:bg-primary/25 {%else%} bg-transparent hover:bg-white/5 {% endif %}" data-value="{{ ch.id }}">
+                  <span class="text-[13px] {% if ch.id == active_channel_id %} font-bold text-primary{% else %} font-medium text-text-main {% endif %}">{{ ch.name }}</span>
 
-        <button
-          id="btnOpenAddChannel"
-          class="btn-control btn-add-channel"
-          title="Додати новий канал"
-        >
-          <span class="btn-label">+ Новий канал</span>
-        </button>
-      </div>
-
-      <div class="threshold-section">
-        <span
-          class="threshold-label"
-          title="Скільки разів потрібно натиснути 'Знаю', щоб слово вважалось вивченим"
-        >
-          Повторень для вивчення:
-        </span>
-        <input
-          type="number"
-          id="learningThresholdInput"
-          class="styled-input-small"
-          min="1"
-          max="10"
-          value="2"
-        />
-      </div>
-
-      <div class="filter-group">
-        <div class="filter-header">
-          <span class="filter-title">Джерело слів</span>
-          <kbd>A</kbd>
+                  <div class="flex items-center justify-center p-1 transition-all scale-90 rounded-md opacity-0 text-text-muted hover:text-delete-btn hover:bg-delete-btn-bg group-hover/item:opacity-100 group-hover/item:scale-100" data-id="{{ ch.id }}" title="Видалити канал">
+                    <svg class="w-14px h-14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                    </svg>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="dropdown-item hover:bg-white/5 pointer-events-none opacity-50 justify-center h-[38px] box-border">
+                <span class="item-text">Немає каналів</span>
+              </div>
+            {% endif %}
+            <div id="btnOpenAddChannel" class="justify-between dropdown-item hover:bg-white/5">
+              <span class="item-text flex items-center min-h-[22px]">+ Новий канал</span>
+            </div>
+          </div>
         </div>
-        <select id="aiFilterSelect" class="styled-select" title="Фільтр: джерело додавання">
-          {% set ai_filter = request.cookies.get('ai_filter', 'all') %} {% if ai_filter == 'all' %}
-          <option value="all" selected>Всі слова</option>
-          {% else %}
-          <option value="all">Всі слова</option>
-          {% endif %} {% if ai_filter == 'ai' %}
-          <option value="ai" selected>Згенеровані ШІ</option>
-          {% else %}
-          <option value="ai">Згенеровані ШІ</option>
-          {% endif %} {% if ai_filter == 'manual' %}
-          <option value="manual" selected>Додані вручну</option>
-          {% else %}
-          <option value="manual">Додані вручну</option>
-          {% endif %}
-        </select>
       </div>
 
-      <div class="filter-group">
-        <div class="filter-header">
-          <span class="filter-title">Статус вивчення</span>
-          <kbd>S</kbd>
-        </div>
-        <select id="statusFilterSelect" class="styled-select" title="Фільтр за статусом прогресу">
-          {% set status_filter = request.cookies.get('status_filter', 'to_learn') %} {% if
-          status_filter == 'to_learn' %}
-          <option value="to_learn" selected>Нові + В процесі</option>
-          {% else %}
-          <option value="to_learn">Нові + В процесі</option>
-          {% endif %} {% if status_filter == 'new' %}
-          <option value="new" selected>Тільки нові</option>
-          {% else %}
-          <option value="new">Тільки нові</option>
-          {% endif %} {% if status_filter == 'learning' %}
-          <option value="learning" selected>В процесі</option>
-          {% else %}
-          <option value="learning">В процесі</option>
-          {% endif %} {% if status_filter == 'mastered' %}
-          <option value="mastered" selected>Вже вивчені</option>
-          {% else %}
-          <option value="mastered">Вже вивчені</option>
-          {% endif %}
-        </select>
-      </div>
-
-      <button id="btnUndo" class="btn-control btn-undo" title="Скасувати останню дію">
-        <div class="btn-icon-wrapper">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M3 10h10a8 8 0 0 1 8 8v2M3 10l6 6m-6-6l6-6" />
-          </svg>
-        </div>
-        <span class="btn-label">Undo <kbd>Z</kbd></span>
+      <button
+        id="btnOpenFindWord"
+        class="border border-primary/50 rounded-xl py-11px px-14px cursor-pointer transition-all duration-200 flex items-center gap-3 box-border w-full hover:text-text-main hover:bg-primary/30 hover:border-white/3 hover:shadow-[0_0_15px_rgba(156,20,175,0.3)] active:scale-[0.98] text-white justify-center bg-primary/5 "
+        title="Шукати слово з поточного каналу"
+      >
+        <svg class="w-18px h-18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="10" cy="10" r="8" />
+          <line x1="22" y1="22" x2="16" y2="16" />
+        </svg>
+        <span class="text-[13px] font-semibold flex items-center flex-1 justify-start">Шукати слово</span>
       </button>
-
-      <button id="btnSync" class="btn-control btn-sync" title="Синхронізувати з Telegram">
-        <div class="btn-icon-wrapper">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path
-              d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
-            />
-          </svg>
-        </div>
-        <span class="btn-label">Sync <kbd>R</kbd></span>
+      
+      <button
+        id="btnOpenAddWord"
+        class="border border-primary/50 rounded-xl py-11px px-14px cursor-pointer transition-all duration-200 flex items-center gap-3 box-border w-full hover:text-text-main hover:bg-primary/30 hover:border-white/3 hover:shadow-[0_0_15px_rgba(156,20,175,0.3)] active:scale-[0.98] text-white justify-center bg-primary/5 "
+        title="Додати слово в поточний канал"
+      >
+        <svg class="w-18px h-18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="11" y1="3" x2="11" y2="19" />
+          <line x1="3" y1="11" x2="19" y2="11" />
+        </svg>
+        <span class="text-[13px] font-semibold flex items-center flex-1 justify-start">Додати слово</span>
       </button>
 
       {% if stats %} {% set is_collapsed = request.cookies.get('stats_collapsed') == 'true' %}
-      <div class="user-stats-section">
-        <div class="stats-header" id="btnToggleStats" title="Згорнути/Розгорнути">
-          <div class="user-avatar">{{ stats.username[0] | upper }}</div>
-          <span class="user-name">{{ stats.username }}</span>
-          <svg
-            id="statsChevron"
-            class="chevron-icon {% if is_collapsed %}rotated{% endif %}"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
+      <div class="mt-auto bg-white/2 border border-white/5 rounded-2xl py-3 px-[15px] flex flex-col">
+        <div class="group flex items-center gap-2.5 cursor-pointer select-none" id="btnToggleStats" title="Згорнути/Розгорнути">
+          <div class="w-7 h-7 rounded-[50%] text-white flex justify-center items-center font-bold text-sm bg-gradient-to-br from-primary to-stats-number">{{ stats.username[0] | upper }}</div>
+          <span class="text-sm font-semibold capitalize transition-colors duration-200 text-text-main group-hover:text-white">{{ stats.username }}</span>
+          <svg id="statsChevron" class="w-4 h-4 ml-auto text-text-muted transition-transform duration-300 {% if is_collapsed %}rotate-180{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="18 15 12 9 6 15"></polyline>
           </svg>
         </div>
 
-        <div class="stats-list {% if is_collapsed %}hidden{% endif %}" id="statsBody">
-          <div class="stat-item">
+        <div class="flex  flex-col  gap-2  border-t  border-dashed  overflow-hidden  transition-all  duration-300  ease-in-out {% if is_collapsed %} max-h-0 opacity-0 mt-0 pt-0 border-t-transparent {% else %} max-h-[300px] opacity-100 mt-3 pt-3 border-white/10 {% endif %}" id="statsBody">
+          <div class="stat-item" id="stat-new">
+            <span class="stat-label">Нових слів</span>
+            <span class="stat-value">{{ stats.new_words_count }}</span>
+          </div>
+          <div class="stat-item" id="stat-learning">
+            <span class="stat-label">В процесі вивчення</span>
+            <span class="stat-value">{{ stats.learning_words_count }}</span>
+          </div>
+          <div class="stat-item" id="stat-mastered">
             <span class="stat-label">Вивчено слів</span>
             <span class="stat-value">{{ stats.mastered_words_count }}</span>
           </div>
-          <div class="stat-item">
-            <span class="stat-label">Дій користувача</span>
-            <span class="stat-value">{{ stats.seen_words_count }}</span>
-          </div>
-          <div class="stat-item">
+          <div class="stat-item" id="stat-total">
             <span class="stat-label">Всього слів</span>
             <span class="stat-value">{{ stats.total_words_count }}</span>
-          </div>
-          <div class="stat-item">
-            {% set c = stats.channels_count %} {% set mod10 = c % 10 %} {% set mod100 = c % 100 %}
-            {% if mod100 >= 11 and mod100 <= 14 %}
-            <span class="stat-label">Збережених каналів</span>
-            {% elif mod10 == 1 %}
-            <span class="stat-label">Збережений канал</span>
-            {% elif mod10 >= 2 and mod10 <= 4 %}
-            <span class="stat-label">Збережені канали</span>
-            {% else %}
-            <span class="stat-label">Збережених каналів</span>
-            {% endif %}
-            <span class="stat-value">{{ stats.channels_count }}</span>
           </div>
         </div>
       </div>
       {% endif %}
     </div>
 
+    <div class="fixed top-25px right-25px flex flex-col items-stretch gap-2.5 z-20 w-220px">
+      <div class="flex items-center justify-between py-2 border bg-white/3 border-white/8 rounded-xl px-14px mb-5px">
+        <span class="text-xs font-semibold text-text-muted" title="Скільки разів потрібно натиснути 'Знаю', щоб слово вважалось вивченим">
+          Повторень для вивчення:
+        </span>
+        <input type="number" id="learningThresholdInput" class="w-10 py-1 font-sans text-center border rounded-md bg-card-bg border-white/10 text-13px font-bold focus:outline-none focus:border-primary [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 " min="1" max="10" value="2"/>
+      </div>
+      <!-- ФІЛЬТР: ДЖЕРЕЛО СЛІВ -->
+      <div class="filter-group">
+        <div class="filter-header">
+          <span class="filter-title">Джерело слів</span>
+          <kbd class="kbd-key">A</kbd>
+        </div>
+        {% set ai_filter = request.cookies.get('ai_filter', 'ai,manual') %}
+        <div class="custom-dropdown group" id="dropdown-ai">
+          <div class="dropdown-header">
+            <span class="dropdown-label">Завантаження...</span>
+            <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="dropdown-menu">
+            <label class="dropdown-item">
+              <input type="checkbox" name="ai_filter" value="ai" class="dropdown-checkbox peer" {% if 'ai' in ai_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">Згенеровані ШІ</span>
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" name="ai_filter" value="manual" class="dropdown-checkbox peer" {% if 'manual' in ai_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">Додані вручну</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <!-- ФІЛЬТР: СТАТУС ВИВЧЕННЯ -->
+      <div class="filter-group">
+        <div class="filter-header">
+          <span class="filter-title">Статус вивчення</span>
+          <kbd class="kbd-key">S</kbd>
+        </div>
+        {% set status_filter = request.cookies.get('status_filter', 'new,learning') %}
+        <div class="custom-dropdown group" id="dropdown-status">
+          <div class="dropdown-header">
+            <span class="dropdown-label">Завантаження...</span>
+            <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="dropdown-menu">
+            <label class="dropdown-item">
+              <input type="checkbox" name="status_filter" value="new" class="dropdown-checkbox peer" {% if 'new' in status_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">Нові</span>
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" name="status_filter" value="learning" class="dropdown-checkbox peer" {% if 'learning' in status_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">В процесі</span>
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" name="status_filter" value="mastered" class="dropdown-checkbox peer" {% if 'mastered' in status_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">Вже вивчені</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <!-- ФІЛЬТР: ПОПУЛЯРНІСТЬ -->
+      <div class="filter-group">
+        <div class="filter-header">
+          <span class="filter-title">Популярність</span>
+          <kbd class="kbd-key">P</kbd>
+        </div>
+        <!-- Змінено дефолтні куки на твої -->
+        {% set pop_filter = request.cookies.get('popularity_filter', 'essential,advanced') %}
+        <div class="custom-dropdown group" id="dropdown-pop">
+          <div class="dropdown-header">
+            <span class="dropdown-label">Завантаження...</span>
+            <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="dropdown-menu">
+            <label class="dropdown-item">
+              <input type="checkbox" name="pop_filter" value="essential" class="dropdown-checkbox peer" {% if 'essential' in pop_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">Ключові (10-9)</span>
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" name="pop_filter" value="advanced" class="dropdown-checkbox peer" {% if 'advanced' in pop_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">Просунуті (8-7)</span>
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" name="pop_filter" value="literary" class="dropdown-checkbox peer" {% if 'literary' in pop_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">Літературні (6-5)</span>
+            </label>
+            <label class="dropdown-item">
+              <input type="checkbox" name="pop_filter" value="rare" class="dropdown-checkbox peer" {% if 'rare' in pop_filter %}checked{% endif %}>
+              <div class="custom-checkbox">
+                <svg class="custom-checkbox-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <span class="item-text">Рідкісні (4-1)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="main-content">
-      <div class="flashcard-container">
+      <div class="flex flex-col items-center w-full gap-10 max-w-600px">
         {% if word %}
-        <div class="card word-card" id="wordCard" data-id="{{ word.id }}">
-          <div class="card-label">АНГЛІЙСЬКА</div>
-          <div class="card-actions">
-            <div class="edit-btn" id="btnEditWord" title="Редагувати слово">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
+        <div class="relative overflow-hidden text-center card word-card-custom card-glow-line before:from-transparent before:via-primary before:to-transparent" id="wordCard" data-id="{{ word.id }}">
+          <div class="flex items-center gap-3 mb-15px">
+            <div class="mb-0 leading-none card-label ">АНГЛІЙСЬКА</div>
+            <span id="popBadge"
+                  class="text-11px font-semibold py-3px px-2 rounded-md inline-block tracking-0.5px border {% if word.popularity %}{% if word.popularity >= 9 %} bg-essential/15 text-essential border-essential/30 {% elif word.popularity >= 7 %} bg-advanced/15 text-advanced border-advanced/30 {% elif word.popularity >= 5 %} bg-literary/15 text-literary border-literary/30 {% else %} bg-rare/15 text-rare border-rare/30 {% endif %}{% endif %}"
+                  style="{% if not word.popularity %}display: none;{% endif %}"
+                  title="Рівень ШІ: {{ word.popularity or 'Немає' }}">
+              {% if word.popularity %}
+                {% if word.popularity >= 9 %}📶 Essential
+                {% elif word.popularity >= 7 %}📶 Advanced
+                {% elif word.popularity >= 5 %}📶 Literary
+                {% else %}📵 Rare
+                {% endif %}
+              {% endif %}
+            </span>
+          </div>
+          <div class="absolute z-10 flex top-15px right-15px gap-5px">
+            <div class="card-btn hover:text-text-main hover:bg-white/10" id="btnEditWord" title="Редагувати слово">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
               </svg>
             </div>
-            <div class="delete-btn" id="btnDeleteWord" title="Видалити слово">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
+            <div class="card-btn hover:text-delete-btn hover:bg-delete-btn-bg" id="btnDeleteWord" title="Видалити слово">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="3 6 5 6 21 6"></polyline>
-                <path
-                  d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-                ></path>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                 <line x1="10" y1="11" x2="10" y2="17"></line>
                 <line x1="14" y1="11" x2="14" y2="17"></line>
               </svg>
             </div>
           </div>
-          <div class="word-text" id="wordTextDisplay">{{ word.original_text }}</div>
+          <div class="text-4xl font-bold -tracking-1px mt-5px mb-20px bg-gradient-to-b from-white from-60% to-white/70 bg-clip-text text-transparent" id="wordTextDisplay">{{ word.original_text }}</div>
         </div>
-
-        <div class="card translation-card" id="translationCard">
-          <div class="card-label">ПЕРЕКЛАД</div>
-          <span id="clickHint" class="hint-text">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
+        <div class="group cursor-pointer card min-h-200px flex flex-col items-center justify-center relative overflow-hidden border-b-[3px] border-transparent transition-all duration-200 pt-10 card-glow-line before:from-transparent before:via-white/30 before:to-transparent [&.revealed]:border-primary/10 [&.revealed]:cursor-default hover:[&:not(.revealed)]:bg-white/1 hover:[&:not(.revealed)]:border-primary/10" id="translationCard">
+          <div class="absolute !m-0 leading-none card-label top-30px left-30px">ПЕРЕКЛАД</div>
+          <span id="clickHint" class="flex items-center transition-colors duration-200 text-text-muted text-15px gap-10px group-hover:text-text-main">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
               <line x1="11" y1="8" x2="11" y2="14" />
               <line x1="8" y1="11" x2="14" y2="11" />
             </svg>
-            Побачити переклад <kbd>Space</kbd>
+            Побачити переклад <kbd class="kbd-key">Space</kbd>
           </span>
-          <span id="translationText" class="hidden-text translation-text"
-            >{{ word.translation }}</span
-          >
-          <div id="exampleText" class="hidden-text example-text">
+          <span id="translationText" style="display: none;" class="text-xl/[1.6] font-normal text-center mt-10px animate-fade-in-short">{{ word.translation }}</span>
+          <div id="exampleText" style="display: none;" class="text-15px italic text-text-muted mt-15px border-t border-white/5 w-90% leading-6 animate-fade-in-long">
             {% if word.example %}"{{ word.example }}"{% endif %}
           </div>
         </div>
-
-        <div class="buttons-container" id="actionButtons">
-          <button class="btn btn-dont-know" id="btnDontKnow">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
+        <div class="flex justify-between w-full mt-15px" id="actionButtons">
+          <button class="btn bg-btn-dontknow-bg border border-white/12 shadow-[0_4px_15px_rgba(0,0,0,0.25)] hover:bg-btn-dontknow-bg-hover hover:border hover:border-white/20 hover:shadow-[0_6px_20px_rgba(0,0,0,0.35)]" id="btnDontKnow">
+            <svg class="w-18px h-18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
-            Не знаю <kbd>1</kbd>
+            Не знаю <kbd class="kbd-key">1</kbd>
           </button>
-          <button class="btn btn-know" id="btnKnow">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
+          <button class="btn bg-btn-know-bg shadow-[0_4px_15px_rgba(74,31,104,0.3)] hover:bg-btn-know-bg-hover hover:shadow-[0_6px_20px_rgba(74,31,104,0.4)]" id="btnKnow">
+            <svg class="w-18px h-18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            Знаю <kbd>2</kbd>
+            Знаю <kbd class="kbd-key">2</kbd>
           </button>
         </div>
         {% else %}
-        <div class="card empty-card">
-          <div class="icon">🎉</div>
-          <div class="text">Усі слова вивчені!</div>
-          <div class="subtext">
+        <div class="text-center bg-transparent border-2 border-dashed card border-white/5 p-50px">
+          <div class="text-60px mb-20px">🎉</div>
+          <div class="font-bold text-24px mb-10px">Усі слова вивчені!</div>
+          <div class="text-text-muted text-15px/normal">
             Слів для цього каналу більше немає. Обери інший канал або додай нові слова.
           </div>
         </div>
@@ -291,7 +314,7 @@
       </div>
     </div>
 
-    <div id="editModal" class="modal-overlay hidden">
+    <div id="editModal" class="hidden modal-overlay">
       <div class="modal-content">
         <h3 class="modal-title">Редагувати картку</h3>
         <div class="input-group">
@@ -316,7 +339,7 @@
       </div>
     </div>
 
-    <div id="addChannelModal" class="modal-overlay hidden">
+    <div id="addChannelModal" class="hidden modal-overlay">
       <div class="modal-content">
         <h3 class="modal-title">Додати новий канал</h3>
         <div class="input-group">
@@ -346,6 +369,73 @@
       </div>
     </div>
 
+    <div id="findWordModal" class="hidden modal-overlay">
+      <div class="modal-content">
+        <div class="flex justify-between mb-15px">
+          <h3 class="text-18px text-primary">Знайти слово</h3>
+          <button type="button" id="btnCloseFindModal" class="card-btn hover:text-text-main hover:bg-white/10" title="Закрити">
+            <svg class="w-18px h-18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5">
+              <line x1="0" y1="0" x2="24" y2="24" />
+              <line x1="24" y1="0" x2="0" y2="24" />
+            </svg>
+          </button>
+        </div>
+        
+        <div class="input-group">
+          <label class="modal-label">Слово</label>
+          <input
+            type="text"
+            id="wordToFind"
+            class="modal-input"
+            autocomplete="off"
+            placeholder="Наприклад: apple"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div id="addWordModal" class="hidden modal-overlay">
+      <div class="modal-content">
+        <h3 class="modal-title">Додати нове слово</h3>
+        <div class="input-group">
+          <label class="modal-label">Англійське слово</label>
+          <input
+            type="text"
+            id="newWordOriginal"
+            class="modal-input"
+            autocomplete="off"
+            placeholder="Наприклад: apple"
+          />
+        </div>
+        <div class="input-group">
+          <div class="modal-header-row">
+            <label class="modal-label">Переклад</label>
+            <button id="btnAiGenerateNew" class="btn-ai-generate" type="button">
+              ✨ ШІ-переклад
+            </button>
+          </div>
+          <textarea
+            id="newWordTranslation"
+            class="modal-input"
+            rows="2"
+            placeholder="Наприклад: яблуко"
+          ></textarea>
+        </div>
+        <div class="input-group">
+          <label class="modal-label">Приклад речення (опціонально)</label>
+          <textarea
+            id="newWordExample"
+            class="modal-input"
+            rows="2"
+            placeholder="I ate an apple."
+          ></textarea>
+        </div>
+        <div class="modal-buttons">
+          <button id="btnCancelAddWord" class="btn-modal btn-cancel">Скасувати</button>
+          <button id="btnSaveNewWord" class="btn-modal btn-save">Додати</button>
+        </div>
+      </div>
+    </div>
     <script type="module" src="{{ url_for('static', path='/js/main.js') }}"></script>
   </body>
 </html>

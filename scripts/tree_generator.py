@@ -1,5 +1,9 @@
-from pathlib import Path
+"""
+Допоміжна утиліта для генерації візуального дерева файлів проєкту в консолі.
+Автоматично ігнорує системні папки (venv, .git тощо) і має обмеження по глибині.
+"""
 
+from pathlib import Path
 
 FORBIDDEN_FOLDERS = (".git", "__pycache__", "venv", "env", "node_modules", ".mypy_cache", ".vscode")
 

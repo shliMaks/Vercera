@@ -1,3 +1,8 @@
+"""
+Тестовий скрипт для перевірки роботи парсера Telegram-каналу.
+Він запускає повну синхронізацію та виводить останні додані слова для перевірки бази даних.
+"""
+
 import asyncio
 from config import ENGLISH_CHANNEL_ID
 from database import SessionLocal, init_db
@@ -26,9 +31,7 @@ async def run_test():
         for w in words[-5:]:
             # Дістаємо пов'язаний статус прогресу
             status = w.progress.status if w.progress else "Немає статусу"
-            print(
-                f"ID: {w.id} | Англійською: '{w.original_text}' | Переклад: '{w.translation}' | Статус: {status}"
-            )
+            print(f"ID: {w.id} | Англійською: '{w.original_text}' | Переклад: '{w.translation}' | Статус: {status}")
 
     finally:
         db.close()

@@ -1,3 +1,8 @@
+"""
+Скрипт для оновлення оригінальних повідомлень у Telegram-каналі.
+Бере готові переклади з JSON і редагує повідомлення, додаючи переклад та приклад від ШІ.
+"""
+
 import json
 import asyncio
 import sys
@@ -6,7 +11,7 @@ from telethon import TelegramClient  # type: ignore
 from telethon.errors import FloodWaitError, MessageNotModifiedError  # type: ignore
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config import MY_API_ID, MY_API_HASH, ENGLISH_CHANNEL_ID
+from config import MY_API_ID, MY_API_HASH, ENGLISH_CHANNEL_ID, UKRAINIAN_CHANNEL_ID
 
 client = TelegramClient("sessions/my_acc_session", MY_API_ID, MY_API_HASH)
 
@@ -55,7 +60,7 @@ async def update_telegram_messages():
         is_success = False
 
         try:
-            await client.edit_message(ENGLISH_CHANNEL_ID, msg_id, new_text)
+            await client.edit_message(UKRAINIAN_CHANNEL_ID, msg_id, new_text)
             updated_count += 1
             print(f"[{index + 1}/{len(remaining_data)}] ✅ Оновлено: {original}")
             is_success = True

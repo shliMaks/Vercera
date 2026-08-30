@@ -1,3 +1,8 @@
+"""
+Скрипт для масового перекладу неперекладених слів за допомогою ШІ.
+Читає слова з файлу, обробляє їх батчами, обходить ліміти API та зберігає результати в JSON.
+"""
+
 import json
 import asyncio
 import sys
@@ -45,7 +50,7 @@ async def process_translations():
 
         print(f"\n⏳ Обробляємо слова з {i+1} по {i + len(batch)} (із {len(words_to_translate)})...")
 
-        ai_results = await translate_words_batch(words_list)
+        ai_results = await translate_words_batch(words_list, "ukrainian_channel.txt")
 
         # Якщо ШІ повернув пустоту (ліміт або помилка мережі)
         if not ai_results:

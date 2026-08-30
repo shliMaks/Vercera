@@ -1,6 +1,13 @@
 # CUSTOM .GITIGNORE ADDITIONS
 data/
 
+# OLD CSS & HTML COPIES
+static/css/style copy.css
+templates/old-main-page.html
+
+# TAILWIND EXE FILE
+tailwind.exe
+
 # CONFIG FILE
 config.py
 

@@ -16,6 +16,7 @@ class WordEditRequest(BaseModel):
 
 class GenerateRequest(BaseModel):
     word: str
+    channel_id: int
 
 
 class ChannelCreate(BaseModel):
@@ -25,3 +26,11 @@ class ChannelCreate(BaseModel):
 
 class ThresholdUpdate(BaseModel):
     threshold: int
+
+
+class WordCreateRequest(BaseModel):
+    original_text: str
+    translation: str
+    example: str | None = None
+    is_ai: bool = False
+    channel_id: int | None

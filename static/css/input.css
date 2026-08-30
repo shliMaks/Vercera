@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .kbd-key {
+    @apply text-11px inline-flex items-center justify-center leading-none m-0 border rounded-md opacity-70 bg-black/30 border-white/10 py-2px px-7px font-mono ml-3px shadow-[0_2px_0_rgba(0,0,0,0.4)] text-text-muted;
+  }
+
+  .filter-group {
+    @apply flex flex-col gap-1.5 mb-5px;
+  }
+
+  .filter-header {
+    @apply flex items-center justify-between px-1;
+  }
+
+  .filter-title {
+    @apply font-bold uppercase text-11px text-text-muted tracking-0.5px;
+  }
+
+  .custom-dropdown {
+    @apply relative w-full;
+  }
+
+  .dropdown-header {
+    @apply flex items-center justify-between transition-all duration-200 border cursor-pointer select-none bg-card-bg border-white/10 rounded-xl py-11px px-14px hover:border-white/20 group-[.open]:border-primary group-[.open]:bg-primary/5;
+  }
+
+  .dropdown-label {
+    @apply overflow-hidden font-semibold text-13px text-text-main whitespace-nowrap text-ellipsis max-w-85%;
+  }
+
+  .dropdown-arrow {
+    @apply transition-transform duration-300 w-14px h-14px text-text-muted group-[.open]:rotate-180 group-[.open]:text-primary;
+  }
+
+  .dropdown-menu {
+    @apply absolute top-[calc(100%+6px)] left-0 right-0 bg-dropdown-menu-bg border border-white/10 rounded-xl p-[6px] shadow-xl shadow-black/60 z-30 opacity-0 invisible -translate-y-2.5 transition-all duration-200 flex flex-col gap-1 box-border group-[.open]:opacity-100 group-[.open]:visible group-[.open]:translate-y-0;
+  }
+
+  .dropdown-item {
+    @apply flex items-center py-2 transition-colors duration-200 rounded-lg cursor-pointer select-none gap-2.5 px-2.5 hover:bg-white/5;
+  }
+
+  .dropdown-checkbox {
+    @apply hidden;
+  }
+
+  .custom-checkbox {
+    @apply flex items-center justify-center flex-shrink-0 w-4 h-4 transition-all duration-200 border-2 border-white/20 rounded peer-checked:bg-primary peer-checked:border-primary peer-checked:[&>svg]:opacity-100 peer-checked:[&>svg]:scale-100;
+  }
+
+  .custom-checkbox-svg {
+    @apply w-3 h-3 text-white transition-all duration-200 scale-50 opacity-0;
+  }
+
+  .item-text {
+    @apply font-medium text-13px text-text-main;
+  }
+
+  .stat-item {
+    @apply flex items-center justify-between px-3 py-2 border rounded-lg bg-black/20 border-white/3;
+  }
+
+  .stat-label {
+    @apply text-[11px] font-semibold text-text-muted;
+  }
+
+  .stat-value {
+    @apply text-[14px] font-bold text-stats-number;
+  }
+
+  .card {
+    @apply bg-card-bg border border-white/4 p-30px rounded-3xl shadow-[0_10px_30px_rgba(0,0,0,0.4)] w-full box-border transition duration-300;
+  }
+
+  .card-label {
+    @apply font-bold text-11px tracking-1.5px text-text-muted uppercase text-center;
+  }
+
+  .card-btn {
+    @apply flex items-center justify-center transition-all duration-200 rounded-lg cursor-pointer text-text-muted p-6px;
+  }
+
+  .card-glow-line {
+    @apply before:content-[''] before:absolute before:top-0 before:inset-x-0 before:h-1px before:opacity-60 before:bg-gradient-to-r;
+  }
+
+  .btn {
+    @apply p-18px rounded-2xl border-none cursor-pointer text-base font-semibold transition-all duration-200 w-[47%] text-white flex items-center justify-center gap-10px box-border active:scale-95;
+  }
+
+  .modal-overlay {
+    @apply fixed inset-0 z-40 flex items-center justify-center transition-opacity duration-200 opacity-100 bg-black/80 backdrop-blur-sm;
+  }
+
+  .modal-overlay.hidden {
+    @apply opacity-0 pointer-events-none;
+    display: flex !important;
+  }
+
+  .modal-content {
+    @apply bg-card-bg border border-white/4 p-25px rounded-20px w-90% max-w-500px shadow-[0_15px_40px_rgba(0,0,0,0.6)] translate-y-0 transition-transform duration-200;
+  }
+
+  .modal-overlay.hidden .modal-content {
+    @apply translate-y-20px;
+  }
+
+  .modal-title {
+    @apply mb-15px text-18px text-primary;
+  }
+
+  .input-group {
+    @apply text-left mb-15px;
+  }
+
+  .modal-input {
+    @apply box-border w-full font-sans transition-colors duration-200 border outline-none bg-bg-main-content border-white/10 text-text-main py-12px px-15px rounded-xl text-16px mb-20px focus:border-primary;
+  }
+
+  textarea.modal-input {
+    @apply leading-normal resize-y min-h-80px;
+  }
+
+  .modal-label {
+    @apply block font-bold uppercase text-11px text-text-muted mb-8px ml-2px tracking-1px;
+  }
+
+  .modal-buttons {
+    @apply flex justify-end gap-10px;
+  }
+
+  .modal-header-row {
+    @apply flex items-center justify-between mb-8px;
+  }
+
+  .btn-ai-generate {
+    @apply bg-gradient-to-br from-primary/20 to-stats-number/20 text-stats-number border border-stats-number/30 rounded-lg py-4px px-10px text-11px font-bold cursor-pointer transition-all duration-200 flex items-center gap-5px hover:from-primary/40 hover:to-stats-number/40 hover:text-white hover:border-stats-number hover:shadow-[0_0_10px_rgba(0,210,255,0.2)] active:scale-95;
+  }
+
+  .btn-modal {
+    @apply font-sans font-semibold transition-all duration-200 border-none cursor-pointer py-10px px-16px rounded-10px;
+  }
+
+  .btn-cancel {
+    @apply bg-transparent text-text-muted hover:bg-white/5 hover:text-text-main;
+  }
+
+  .btn-save {
+    @apply text-white bg-primary hover:bg-primary-hover;
+  }
+
+  .app-logo-floating {
+    @apply fixed top-25px left-30px text-2xl font-bold text-primary tracking-1.5px z-20;
+  }
+
+  .main-content {
+    @apply flex items-center justify-center flex-1 p-5 bg-[radial-gradient(circle_at_center,#1a1524_0%,#0d0a11_70%)];
+  }
+
+  .error-code {
+    @apply text-140px font-extrabold leading-none mb-10px bg-gradient-to-br from-primary to-stats-number bg-clip-text text-transparent tracking-[-5px];
+    text-shadow: 0 10px 40px rgba(156, 20, 175, 0.2);
+  }
+
+  .word-card-custom {
+    background: linear-gradient(180deg, rgba(156, 20, 175, 0.1) 0%, #1d1926 50%);
+  }
+}
